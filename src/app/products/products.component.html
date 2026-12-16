@@ -1,9 +1,45 @@
 <div class="container mt-3">
   <div class="card shadow-sm">
-    <div class="card-header bg-primary text-white">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
       <h3 class="mb-0">Liste des Produits</h3>
+      <div class="input-group w-50">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Rechercher un produit..."
+          [(ngModel)]="keyword"
+        />
+      </div>
     </div>
+
     <div class="card-body">
+      <form (ngSubmit)="handleAddProduct()" class="row g-2 mb-4 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Nom</label>
+          <input type="text" class="form-control" name="name" [(ngModel)]="newProduct.name" required />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Prix (EUR)</label>
+          <input type="number" class="form-control" name="price" [(ngModel)]="newProduct.price" required />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Quantité</label>
+          <input type="number" class="form-control" name="quantity" [(ngModel)]="newProduct.quantity" />
+        </div>
+        <div class="col-md-1">
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="selected" id="selectedCheck" [(ngModel)]="newProduct.selected" />
+            <label class="form-check-label" for="selectedCheck">Sélect.</label>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-plus-circle"></i> Ajouter
+          </button>
+        </div>
+      </form>
+
       @if (products) {
         <table class="table table-hover align-middle">
           <thead class="table-light">
@@ -16,21 +52,22 @@
           </tr>
           </thead>
           <tbody>
-            @for (p of products; track p.id) {
+            @for (p of filteredProducts(); track p.id) {
               <tr>
                 <td>{{ p.id }}</td>
                 <td>{{ p.name }}</td>
                 <td>{{ p.price | currency:'EUR' }}</td>
                 <td>
-                  @if (p.selected) {
-                    <span class="badge bg-success-subtle text-success border border-success">
+                  <span
+                    (click)="handleToggleSelected(p)"
+                    style="cursor: pointer;"
+                    [class]="p.selected ? 'badge bg-success-subtle text-success border border-success' : 'badge bg-secondary-subtle text-secondary border'">
+                    @if (p.selected) {
                       <i class="bi bi-check-circle-fill"></i> Sélectionné
-                    </span>
-                  } @else {
-                    <span class="badge bg-secondary-subtle text-secondary border">
+                    } @else {
                       <i class="bi bi-circle"></i> Non sélectionné
-                    </span>
-                  }
+                    }
+                  </span>
                 </td>
                 <td>
                   <button (click)="handleDelete(p)" class="btn btn-outline-danger btn-sm">
